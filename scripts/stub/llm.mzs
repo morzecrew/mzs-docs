@@ -1,0 +1,37 @@
+# The Router's `llm` module for the examples of docs/bots: llm.ask with the
+# same arguments, options and limits; the model's answers are canned.
+
+calls = {n: 0}
+
+## llm.ask(prompt[, {system, max_tokens, temperature, json}]) → text, or a dict with json: true
+export fn ask(prompt, opts = nil) {
+  raise("llm.ask: the prompt must be a string, got ${type(prompt)}") if type(prompt) != "string"
+  raise("llm.ask: the prompt is empty") if prompt.trim.empty
+  o = opts ?? {}
+  raise("llm.ask: the options must be a dict {system, max_tokens, temperature, json}") if type(o) != "dict"
+  for k, v in o {
+    bad = match k {
+      "system" -> v != nil && type(v) != "string" ? "system must be a string" : nil
+      "max_tokens" -> type(v) != "int" || v < 1 || v > 2000 ? "max_tokens must be a whole number from 1 to 2000" : nil
+      "temperature" -> !(type(v) in ["int", "float"]) || v < 0 || v > 2 ? "temperature must be a number from 0 to 2" : nil
+      "json" -> nil
+      else -> "unknown option \"${k}\" (system, max_tokens, temperature, json)"
+    }
+    raise("llm.ask: ${bad}") if bad != nil
+  }
+  raise("llm.ask: the prompt and system are longer than 16384 bytes together") if prompt.bytes.len + (o["system"] ?? "").bytes.len > 16384
+  calls["n"] += 1
+  raise("llm.ask: more than 5 calls in one run") if calls["n"] > 5
+  if o["json"] {
+    return {intent: "order_status", order_id: "10452", city: nil}
+  }
+  match {
+    prompt ~ /^Переведи/ -> "Hello! Where is my order 10452?"
+    prompt ~ /^Translate/ -> "¡Hola! ¿Dónde está mi pedido 10452?"
+    prompt ~ /^Перескажи|^Сократи/ -> "Клиент спрашивает, где заказ 10452."
+    prompt ~ /^Summarize|^Shorten/ -> "The customer asks where order 10452 is."
+    # an English visitor (docs/en/bots) gets an English answer
+    ($message ?? "") ~ /[А-Яа-яЁё]/ -> "Заказ 10452 уже в пути: обычно доставка занимает 1–2 дня."
+    else -> "Order 10452 is already on its way: delivery usually takes 1–2 days."
+  }
+}

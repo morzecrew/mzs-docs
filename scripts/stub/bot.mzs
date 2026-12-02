@@ -1,0 +1,205 @@
+# The Router's `bot` module for the examples of docs/bots: the same names,
+# arguments, results and per-run limits, with the dialogue in memory.
+# What the visitor would see is printed: a message as its text, a file as
+# «📎 name — url», buttons as «[Да] [Нет]», an edit as «✎ text», a delete
+# as «✕ text». bot.http answers from the canned sites below.
+
+include json
+
+# docs/en/bots runs with an English visitor (vars.en.json): the canned data
+# speaks the visitor's language
+ru = ($message ?? "") ~ /[А-Яа-яЁё]/
+fn tr(r, e) { ru ? r : e }
+
+# the visitor's variables (as the scenario left them) and the bot's own
+dialog = {name: tr("Анна", "Anna"), city: tr("Казань", "Kazan"), price: "1500", qty: "2", __sent: $message, __morze_ai_history: "[]"}
+store = {usd_rate: "92.5", hours: "9-21", promo: "SALE10"}
+
+run = {says: 0, sets: 0, edits: 0, deletes: 0, buttons: 0, requests: 0, store_writes: 0, ids: 0, last: nil}
+said = {}
+
+fn nbytes(s) { s.bytes.len }
+
+# the builtin, before bot.exit below takes the name
+halt = exit
+
+fn no_visitor(f) {
+  raise("bot.${f}: not available in a scheduled run: there is no visitor") if $client == "cron"
+}
+
+fn visible(name) { name ~ /\A[A-Za-z_][A-Za-z0-9_]*\z/ && (!name.starts_with("__") || name == "__sent") }
+
+fn count(key, max, f, what) {
+  run[key] += 1
+  raise("bot.${f}: more than ${max} ${what} in one run") if run[key] > max
+}
+
+fn check_id(f, id) {
+  raise("bot.${f}: the message id is nil — bot.say returns it") if id == nil
+  raise("bot.${f}: \"${id}\" is not a message id — use what bot.say returned") if !(str(id).trim ~ /\A[A-Za-z0-9_-]{1,64}\z/)
+  str(id).trim
+}
+
+fn new_id() {
+  run["ids"] += 1
+  "m${run["ids"]}"
+}
+
+## bot.get(name) — the visitor's variable (a string), nil when unset
+export fn get(name) { visible(str(name)) ? dialog[str(name)] : nil }
+
+## bot.vars() — all of them, the studio's own __… hidden (but __sent)
+export fn vars() { dialog.filter { (k, v) -> visible(k) } }
+
+## bot.set(name, value) — saves it as a string and returns that string
+export fn set(name, value) {
+  name = str(name)
+  raise("bot.set: \"${name}\" is not a variable name (letters, digits and _, not starting with __)") if !(name ~ /\A[A-Za-z_][A-Za-z0-9_]*\z/) || name.starts_with("__")
+  value = value == nil ? "" : str(value)
+  raise("bot.set: the value of ${name} is longer than 4000 bytes") if nbytes(value) > 4000
+  count("sets", 50, "set", "variables")
+  dialog[name] = value
+  value
+}
+
+## bot.say(text) — a message; returns its id (nil for a blank text)
+export fn say(text) {
+  no_visitor("say")
+  text = str(text).trim
+  return nil if text.empty
+  raise("bot.say: a message is longer than 4000 bytes") if nbytes(text) > 4000
+  count("says", 10, "say", "messages")
+  id = new_id()
+  said[id] = text
+  run["last"] = id
+  println(text)
+  id
+}
+
+## bot.edit(text) / bot.edit(id, text) — rewrites the last / that message
+export fn edit(a, b = nil) {
+  no_visitor("edit")
+  id = b == nil ? run["last"] : check_id("edit", a)
+  text = str(b == nil ? a : b).trim
+  raise("bot.edit: the new text is empty") if text.empty
+  raise("bot.edit: the text is longer than 4000 bytes") if nbytes(text) > 4000
+  count("edits", 10, "edit", "edits")
+  return false if id == nil
+  said[id] = text
+  println("✎ ${text}")
+  true
+}
+
+## bot.delete() / bot.delete(id) — takes back the last / that message
+export fn delete(*args) {
+  no_visitor("delete")
+  raise("bot.delete: takes () or (message id), got ${args.len} arguments") if args.len > 1
+  id = args.empty ? run["last"] : check_id("delete", args[0])
+  count("deletes", 10, "delete", "deletes")
+  # by id it is always sent (a live dialogue doesn't check); false: no last message
+  return false if id == nil
+  println("✕ ${said[id] ?? id}")
+  said = said.reject { (k, v) -> k == id }
+  run["last"] = nil if run["last"] == id
+  true
+}
+
+## bot.file(url, caption?, name?) — a file by its link; returns its id
+export fn file(link, caption = nil, name = nil) {
+  no_visitor("file")
+  link = str(link).trim
+  raise("bot.file: \"${link}\" is not a link to a file — it takes an http(s) address") if !(link ~ /\Ahttps?:\/\/[^\/\s]+/)
+  name = (name ?? "").trim
+  raise("bot.file: \"${name}\" is not a file name (at most 200 characters, no slashes)") if name.len > 200 || name ~ /[\/\\\n]/
+  count("says", 10, "file", "messages")
+  id = new_id()
+  shown = name.empty ? link.split("?")[0].split("/").last : name
+  println("📎 ${shown} — ${link}")
+  println((caption ?? "").trim) if !(caption ?? "").trim.empty
+  said[id] = shown
+  id
+}
+
+## bot.buttons([...]) — a menu under the bot's last message
+export fn buttons(items) {
+  no_visitor("buttons")
+  raise("bot.buttons: want an array: [\"Да\", \"Нет\"] or [{text: \"Сайт\", url: \"https://…\"}]") if type(items) != "array"
+  raise("bot.buttons: more than 10 buttons") if items.len > 10
+  shown = []
+  for b in items {
+    label = type(b) == "dict" ? str(b["text"] ?? "") : str(b)
+    label = label.split(/\s+/).reject { it.empty }.join(" ")
+    next if label.empty
+    raise("bot.buttons: a label is longer than 64 characters") if label.len > 64
+    if type(b) == "dict" && b["url"] != nil {
+      raise("bot.buttons: a link button's url must start with http:// or https://") if !(str(b["url"]) ~ /\Ahttps?:\/\//)
+      label = label + " ↗"
+    }
+    shown.push("[${label}]")
+  }
+  return nil if shown.empty
+  count("buttons", 3, "buttons", "calls")
+  println(shown.join(" "))
+  nil
+}
+
+## bot.wait() — the run ends here; the visitor's next message runs it again
+export fn wait() {
+  no_visitor("wait")
+  halt()
+}
+
+## bot.exit(name) — the exit the block leaves by
+export fn exit(name) {
+  raise("bot.exit: the exit name is empty") if str(name).trim.empty
+  nil
+}
+
+# the internet, as far as the examples go
+sites = {
+  "/orders/10452": [200, {id: 10452, status: "shipped", total: 3490, items: [{name: tr("Чайник", "Kettle"), qty: 1, price: 2990}, {name: tr("Кружка", "Mug"), qty: 2, price: 250}]}],
+  "/orders/": [404, {error: "not found"}],
+  "/rates": [200, {base: "USD", rates: {RUB: 92.5, EUR: 0.93}}],
+  "/products": [200, {items: [{name: tr("Капучино", "Cappuccino"), price: 220}, {name: tr("Латте", "Latte"), price: 250}, {name: tr("Раф", "Raf"), price: 280}]}],
+  "/leads": [201, {id: "L-381", status: "new"}],
+  "/weather": [200, {city: tr("Казань", "Kazan"), temp: -3.4, wind: 5}],
+}
+
+## bot.http({method, url, headers, body, timeout}) → {ok, status, body, error}
+export fn http(req) {
+  raise("bot.http: want a dict {method, url, headers, body}") if type(req) != "dict"
+  count("requests", 3, "http", "requests")
+  method = str(req["method"] ?? "GET").upper
+  return {ok: false, status: 0, body: "", error: "unsupported method ${method}"} if !(method in ["GET", "POST", "PUT", "PATCH", "DELETE"])
+  link = str(req["url"] ?? "").trim
+  return {ok: false, status: 0, body: "", error: "the url must start with http:// or https://"} if !(link ~ /\Ahttps?:\/\//)
+  return {ok: false, status: 0, body: "", error: "address not allowed: only the public internet"} if link ~ /\Ahttps?:\/\/(localhost|127\.|10\.|192\.168\.)/
+  hit = sites.keys.find { link.has(it) }
+  return {ok: false, status: 0, body: "", error: "the host is not found"} if hit == nil
+  [status, answer] = sites[hit]
+  {ok: status >= 200 && status < 300, status: status, body: answer.json, error: ""}
+}
+
+## bot.store_get(name) — the bot's variable (a string) or nil
+export fn store_get(name) { store[str(name)] }
+
+## bot.store_set(name, value) — saves the bot's variable, returns it as a string
+export fn store_set(name, value) {
+  name = str(name)
+  raise("bot.store_set: \"${name}\" is not a variable name") if !(name ~ /\A[A-Za-z_][A-Za-z0-9_]{0,63}\z/) || name.starts_with("__")
+  value = value == nil ? "" : str(value)
+  raise("bot.store_set: the value is longer than 4000 bytes") if nbytes(value) > 4000
+  count("store_writes", 20, "store_set", "writes of bot variables")
+  store[name] = value
+  value
+}
+
+## bot.store_delete(name) — removes it
+export fn store_delete(name) {
+  count("store_writes", 20, "store_delete", "writes of bot variables")
+  store = store.reject { (k, v) -> k == str(name) }
+  nil
+}
+
+## bot.store_all() — all the bot's variables
+export fn store_all() { store.merge({}) }

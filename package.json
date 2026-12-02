@@ -1,0 +1,16 @@
+{
+  "name": "mzs-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vitepress dev docs",
+    "build": "vitepress build docs",
+    "preview": "vitepress preview docs",
+    "check": "node scripts/check-examples.mjs",
+    "mzs:build": "cd ../mzs && go build -o ../mzs-docs/.bin/mzs ./cmd/mzs",
+    "deploy": "npm run check && npm run build && rsync -a --delete --chmod=Da+rx,Fa+r docs/.vitepress/dist/ morze-nsk-1:/srv/mzs-docs/"
+  },
+  "devDependencies": {
+    "vitepress": "1.6.4"
+  }
+}

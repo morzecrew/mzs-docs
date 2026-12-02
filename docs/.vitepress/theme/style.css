@@ -1,0 +1,225 @@
+/* Dark only, a deep-navy ground and a sky-blue accent. The site is forced
+   dark (appearance: "force-dark"), so only the .dark tokens matter; they are
+   set on :root too so nothing flashes light before the class lands. */
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap");
+
+:root,
+.dark {
+  --mz-accent: #38bdf8;
+  --mz-accent-strong: #0ea5e9;
+  --mz-accent-deep: #0369a1;
+  --mz-accent-soft: rgba(56, 189, 248, 0.14);
+
+  --vp-c-brand-1: var(--mz-accent);
+  --vp-c-brand-2: #7dd3fc;
+  --vp-c-brand-3: var(--mz-accent-deep);
+  --vp-c-brand-soft: var(--mz-accent-soft);
+
+  --vp-c-bg: #0a1120;
+  --vp-c-bg-alt: #080e1b;
+  --vp-c-bg-elv: #0f1a2e;
+  --vp-c-bg-soft: #0f1a2e;
+
+  --vp-c-border: #1e2c44;
+  --vp-c-divider: #17233a;
+  --vp-c-gutter: #060b16;
+
+  --vp-c-text-1: #e2e9f4;
+  --vp-c-text-2: #9fb0c8;
+  --vp-c-text-3: #6c7f9b;
+
+  --vp-c-default-soft: rgba(125, 150, 190, 0.12);
+
+  --vp-c-tip-1: var(--mz-accent);
+  --vp-c-tip-2: #7dd3fc;
+  --vp-c-tip-3: var(--mz-accent-deep);
+  --vp-c-tip-soft: var(--mz-accent-soft);
+
+  --vp-code-bg: #0d1729;
+  --vp-code-block-bg: #0d1729;
+  --vp-code-block-divider-color: #1a2740;
+  --vp-code-color: #bae6fd;
+  --vp-code-line-highlight-color: rgba(56, 189, 248, 0.1);
+  --vp-code-copy-code-bg: #13213a;
+  --vp-code-copy-code-hover-bg: #1a2c4a;
+  --vp-code-copy-code-active-text: var(--mz-accent);
+  --vp-code-lang-color: #5b6f8c;
+
+  --vp-font-family-base: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --vp-font-family-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --vp-code-font-size: 0.875em;
+
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(120deg, #7dd3fc 10%, #0ea5e9 55%, #2563eb 100%);
+  --vp-home-hero-image-background-image: radial-gradient(circle, rgba(14, 165, 233, 0.35) 0%, rgba(37, 99, 235, 0.12) 55%, transparent 72%);
+  --vp-home-hero-image-filter: blur(48px);
+
+  --vp-button-brand-bg: var(--mz-accent-strong);
+  --vp-button-brand-hover-bg: var(--mz-accent);
+  --vp-button-brand-active-bg: var(--mz-accent-deep);
+  --vp-button-brand-text: #04111f;
+  --vp-button-brand-hover-text: #04111f;
+  --vp-button-brand-active-text: #e2e9f4;
+  --vp-button-brand-border: transparent;
+
+  --vp-local-search-highlight-bg: var(--mz-accent-deep);
+  --vp-local-search-highlight-text: #e2e9f4;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--vp-c-bg);
+}
+
+/* the appearance switch has nothing to switch */
+.VPSwitchAppearance,
+.VPNavBarAppearance,
+.VPNavScreenAppearance {
+  display: none !important;
+}
+
+/* mzs tokens: the studio code editor's dark colours (morzebot-studio
+   frontend/src/styles.css --mz-code-*, scripts/code-editor.tsx) */
+.vp-doc .mzs-studio code {
+  color: #ececf0;
+}
+html.dark .vp-code span.mz-tok-keyword,
+:root .vp-code span.mz-tok-keyword {
+  color: #c4b5fd;
+  font-weight: 600;
+}
+html.dark .vp-code span.mz-tok-atom,
+:root .vp-code span.mz-tok-atom {
+  color: #fdba74;
+}
+html.dark .vp-code span.mz-tok-number,
+:root .vp-code span.mz-tok-number {
+  color: #fcd34d;
+}
+html.dark .vp-code span.mz-tok-string,
+:root .vp-code span.mz-tok-string {
+  color: #86efac;
+}
+html.dark .vp-code span.mz-tok-regexp,
+:root .vp-code span.mz-tok-regexp {
+  color: #f9a8d4;
+}
+html.dark .vp-code span.mz-tok-comment,
+:root .vp-code span.mz-tok-comment {
+  color: #8a8a92;
+  font-style: italic;
+}
+html.dark .vp-code span.mz-tok-var,
+:root .vp-code span.mz-tok-var {
+  color: #7dd3fc;
+}
+html.dark .vp-code span.mz-tok-module,
+:root .vp-code span.mz-tok-module {
+  color: #5eead4;
+}
+html.dark .vp-code span.mz-tok-function,
+:root .vp-code span.mz-tok-function {
+  color: #93c5fd;
+}
+html.dark .vp-code span.mz-tok-property,
+:root .vp-code span.mz-tok-property {
+  color: #cbd5e1;
+}
+html.dark .vp-code span.mz-tok-operator,
+:root .vp-code span.mz-tok-operator {
+  color: #a6a6ae;
+}
+
+/* code blocks: a thin accent rule, a little more air */
+.vp-doc div[class*="language-"] {
+  border: 1px solid var(--vp-c-border);
+  border-left: 2px solid var(--mz-accent-deep);
+  border-radius: 10px;
+}
+
+.vp-doc div[class*="language-"] pre {
+  padding: 16px 0;
+}
+
+.vp-doc :not(pre) > code {
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.14);
+  padding: 0.1em 0.38em;
+  border-radius: 5px;
+}
+
+.vp-doc a > code {
+  color: var(--vp-c-brand-1);
+}
+
+/* tables: compact, function names stand out */
+.vp-doc table {
+  display: table;
+  width: 100%;
+  font-size: 14px;
+}
+
+.vp-doc th {
+  background: var(--vp-c-bg-alt);
+  color: var(--vp-c-text-2);
+  font-weight: 600;
+}
+
+.vp-doc td:first-child code {
+  color: var(--vp-c-brand-2);
+  white-space: nowrap;
+}
+
+.vp-doc h2 {
+  border-top-color: var(--vp-c-divider);
+}
+
+.vp-doc h2,
+.vp-doc h3 {
+  letter-spacing: -0.01em;
+}
+
+.VPSidebarItem.is-active > .item .link > .text {
+  color: var(--vp-c-brand-1);
+}
+
+/* the hero */
+.VPHero .name {
+  letter-spacing: -0.03em;
+}
+
+.VPFeature {
+  background: linear-gradient(180deg, #0f1a2e 0%, #0b1424 100%) !important;
+  border: 1px solid var(--vp-c-border) !important;
+}
+
+.VPFeature:hover {
+  border-color: var(--mz-accent-deep) !important;
+}
+
+::selection {
+  background: rgba(56, 189, 248, 0.3);
+}
+
+/* code reads as typed: no ">=" → "≥" ligatures (the studio editor has none) */
+.vp-doc code,
+.vp-code {
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+
+/* the version next to the title */
+.mz-version {
+  margin-left: 8px;
+  padding: 1px 7px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 999px;
+  color: var(--mz-accent);
+  background: var(--mz-accent-soft);
+  font-family: var(--vp-font-family-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+}
