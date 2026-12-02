@@ -134,6 +134,19 @@ if (shown !== real) {
   process.exitCode = 1;
 }
 
+// the install links name the same version: mzs_X.Y.Z_… archives, /vX.Y.Z/ release paths
+for (const page of ["docs/index.md", "docs/en/index.md"]) {
+  const p = join(root, page);
+  if (!existsSync(p)) continue;
+  const stale = [...readFileSync(p, "utf8").matchAll(/mzs_(\d+\.\d+\.\d+)_|\/v(\d+\.\d+\.\d+)\//g)]
+    .map((m) => m[1] || m[2])
+    .filter((v) => v !== shown);
+  if (stale.length) {
+    console.log(`✗ ${page}: install links name ${[...new Set(stale)].join(", ")}, the site is ${shown}`);
+    process.exitCode = 1;
+  }
+}
+
 const targets = process.argv.slice(2);
 const files = (targets.length ? targets : ["docs"]).flatMap((t) => mdFiles(resolve(root, t)));
 
