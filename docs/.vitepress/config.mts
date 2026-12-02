@@ -118,6 +118,14 @@ export default defineConfig({
   head: [
     ["link", { rel: "icon", href: "/logo.svg", type: "image/svg+xml" }],
     ["meta", { name: "theme-color", content: "#0a1120" }],
+    // the Morze bot that answers about mzs: it speaks the page's language
+    // (<html data-mz-lang>, set before it loads and kept in step by the theme)
+    [
+      "script",
+      {},
+      `document.documentElement.setAttribute("data-mz-lang", (document.documentElement.lang || "ru").slice(0, 2))`,
+    ],
+    ["script", { src: "https://cdn.morze.tech/studio/bots/07c8f758-c148-4430-ae34-8e11c76fd2b1.js", async: "" }],
   ],
 
   locales: {
