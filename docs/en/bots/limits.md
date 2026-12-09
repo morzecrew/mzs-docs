@@ -36,6 +36,7 @@ sleep(6)    # error: sleep: at most 5 seconds at a time, got 6
 | `bot.set` | 50 writes | value — 4000 bytes |
 | `bot.http` | 3 requests | 5 s per request; request body — 64 KB, response — 256 KB (8 MB with «Доступ студии») |
 | `bot.store_set` + `bot.store_delete` | 20 writes (no count with «Доступ студии») | value — 4000 bytes (8 MB) |
+| `bot.knowledge_set` + `bot.knowledge_delete` | counted with `store_*` — 20 writes | text — 4000 bytes (64 KB), 20 entries per bot (100) |
 | `llm.ask` | 5 calls | `prompt` + `system` — 16 KB, `max_tokens` — 1–2000 |
 
 Over the limit — an error naming the function:
