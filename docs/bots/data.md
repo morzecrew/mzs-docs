@@ -133,18 +133,17 @@ bot.store_all()  # → {"usd_rate":"92.5","hours":"9-21","visits":"1"}
 ```mzs
 include bot
 include json
-include time
-r = bot.http({url: "https://api.example.com/rate"})
+r = bot.http({url: "https://api.example.com/rates"})
 if r["ok"] {
-  rate = json.parse(r["body"])["usd"]
-  bot.knowledge_set("usd_rate", "Курс доллара на ${time.now.strftime("%d.%m")}: ${rate} ₽")
+  rate = json.parse(r["body"])["rates"]["RUB"]
+  bot.knowledge_set("usd_rate", "Курс доллара сегодня: ${rate} ₽")
 }
-bot.knowledge_get("usd_rate")  # → "Курс доллара на 09.12: 95.4 ₽"
+bot.knowledge_get("usd_rate")  # → "Курс доллара сегодня: 92.5 ₽"
 bot.knowledge_delete("promo")  # акция кончилась — модель о ней больше не знает
-bot.knowledge_all()  # → {"usd_rate":"Курс доллара на 09.12: 95.4 ₽"}
+bot.knowledge_all()  # → {"usd_rate":"Курс доллара сегодня: 92.5 ₽"}
 ```
 
-Пишите целыми фразами: имя записи модель не видит, `"95.4"` без пояснения ей ничего не скажет.
+Пишите целыми фразами: имя записи модель не видит, `"92.5"` без пояснения ей ничего не скажет.
 
 Имя — по правилам переменных бота. Текст — до 4000 байт, записей — до 20 на бота; запись и удаление считаются вместе с `store_set` и `store_delete` (до 20 за прогон). У ботов с «Доступом студии» — до 100 записей по 64 КБ.
 

@@ -133,18 +133,17 @@ Entries the AI answer («Ответ ИИ») block adds to the bot's knowledge: t
 ```mzs
 include bot
 include json
-include time
-r = bot.http({url: "https://api.example.com/rate"})
+r = bot.http({url: "https://api.example.com/rates"})
 if r["ok"] {
-  rate = json.parse(r["body"])["usd"]
-  bot.knowledge_set("usd_rate", "USD rate on ${time.now.strftime("%d.%m")}: ${rate} ₽")
+  rate = json.parse(r["body"])["rates"]["RUB"]
+  bot.knowledge_set("usd_rate", "Today's USD rate: ${rate} ₽")
 }
-bot.knowledge_get("usd_rate")  # → "USD rate on 09.12: 95.4 ₽"
+bot.knowledge_get("usd_rate")  # → "Today's USD rate: 92.5 ₽"
 bot.knowledge_delete("promo")  # the offer is over — the model no longer knows of it
-bot.knowledge_all()  # → {"usd_rate":"USD rate on 09.12: 95.4 ₽"}
+bot.knowledge_all()  # → {"usd_rate":"Today's USD rate: 92.5 ₽"}
 ```
 
-Write whole sentences: the model doesn't see an entry's name, and `"95.4"` alone tells it nothing.
+Write whole sentences: the model doesn't see an entry's name, and `"92.5"` alone tells it nothing.
 
 A name follows the bot variables' rules. A text is up to 4000 bytes, up to 20 entries per bot; writes and deletes count together with `store_set` and `store_delete` (up to 20 per run). Bots with «Доступ студии» (Studio access): up to 100 entries of 64 KB.
 

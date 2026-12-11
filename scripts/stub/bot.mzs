@@ -14,6 +14,7 @@ fn tr(r, e) { ru ? r : e }
 # the visitor's variables (as the scenario left them) and the bot's own
 dialog = {name: tr("Анна", "Anna"), city: tr("Казань", "Kazan"), price: "1500", qty: "2", __sent: $message, __morze_ai_history: "[]"}
 store = {usd_rate: "92.5", hours: "9-21", promo: "SALE10"}
+knowledge = {promo: "Скидка 10% по промокоду SALE10 до конца недели"}
 
 run = {says: 0, sets: 0, edits: 0, deletes: 0, buttons: 0, requests: 0, store_writes: 0, ids: 0, last: nil}
 said = {}
@@ -203,3 +204,28 @@ export fn store_delete(name) {
 
 ## bot.store_all() — all the bot's variables
 export fn store_all() { store.merge({}) }
+
+## bot.knowledge_get(name) — an AI knowledge entry's text, or nil
+export fn knowledge_get(name) { knowledge[str(name)] }
+
+## bot.knowledge_set(name, text) — puts a text into the AI's knowledge, returns it
+export fn knowledge_set(name, text) {
+  name = str(name)
+  raise("bot.knowledge_set: \"${name}\" is not a knowledge entry name") if !(name ~ /\A[A-Za-z_][A-Za-z0-9_]{0,63}\z/) || name.starts_with("__")
+  text = text == nil ? "" : str(text)
+  raise("bot.knowledge_set: the value of the knowledge entry ${name} is longer than 4000 bytes") if nbytes(text) > 4000
+  raise("bot.knowledge_set: the bot already has 20 knowledge entries: delete one first") if knowledge[name] == nil && knowledge.len >= 20
+  count("store_writes", 20, "knowledge_set", "writes of bot variables and knowledge entries")
+  knowledge[name] = text
+  text
+}
+
+## bot.knowledge_delete(name) — takes an entry out of the AI's knowledge
+export fn knowledge_delete(name) {
+  count("store_writes", 20, "knowledge_delete", "writes of bot variables and knowledge entries")
+  knowledge = knowledge.reject { (k, v) -> k == str(name) }
+  nil
+}
+
+## bot.knowledge_all() — all the entries
+export fn knowledge_all() { knowledge.merge({}) }

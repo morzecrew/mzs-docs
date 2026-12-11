@@ -132,7 +132,7 @@ A path is relative to the file's folder (`"utils"`, `"../lib/x"`) or to the root
 
 ## Scheduled scripts
 
-The same block with a schedule (cron, 5 fields, a time zone) runs by itself, with no visitor: `$client == "cron"`, `$message == ""`.
+The same block with a schedule (cron, 5 fields, a time zone) runs by itself, with no visitor: `$client == "cron"`, `$message == ""`, `$telegram == nil`.
 
 | Allowed | Not allowed (an error, exit «ошибка») |
 |---|---|
