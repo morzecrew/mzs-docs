@@ -19,6 +19,7 @@ Under the examples of this section is what the visitor sees: a message, `📎` a
 |---|---|
 | `$message` | what the visitor has just written (a string, may be `""`) |
 | `$client` | the channel: `"web"`, `"telegram"`, `"cron"` (scheduled) |
+| `$telegram` | who is writing on Telegram — a dict; `nil` in other channels (below) |
 | `bot.get("name")` | a dialogue variable — a string or `nil` |
 
 ```mzs
@@ -27,6 +28,25 @@ $message  # → "Hello! Where is my order 10452?"
 $client  # → "web"
 bot.get("city")  # → "Kazan"
 bot.get("nope")  # → nil
+```
+
+In a Telegram dialogue `$telegram` is the visitor as Telegram knows them. Ids are numbers, `is_premium` is `true`/`false`, the rest are strings (`""` when Telegram sent none). In the widget and on a schedule `$telegram == nil`.
+
+| Field | What it is |
+|---|---|
+| `user_id` | the user's Telegram id |
+| `chat_id` | the id of the chat with the bot (in a private chat, the same as `user_id`) — what the «Telegram» block takes |
+| `username` | the username without `@` |
+| `first_name`, `last_name`, `full_name` | first name, last name and both together |
+| `language_code` | the app's language: `"ru"`, `"en"`… |
+| `is_premium` | whether they have Telegram Premium |
+
+```mzs
+include bot
+if $telegram {
+  bot.set("name", $telegram["first_name"])
+  bot.say("Hello, ${$telegram["first_name"]}!")  # → "Hello, Ivan!"
+}
 ```
 
 There are no other `$` variables: `$name` in code is `nil`. Scenario variables are read only with `bot.get` — see [Bot data](./data).

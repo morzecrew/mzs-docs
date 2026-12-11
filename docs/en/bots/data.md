@@ -152,7 +152,7 @@ Every entry goes to the model with every question: long entries make answers cos
 
 ## `$` variables
 
-The Router gives a script only `$message` and `$client`. Any other `$name` in code is `nil`, inside a string too:
+The Router gives a script only `$message`, `$client` and `$telegram`. Any other `$name` in code is `nil`, inside a string too:
 
 ```mzs
 include bot

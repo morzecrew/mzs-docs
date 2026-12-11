@@ -19,6 +19,7 @@ bot.say("Привет, ${bot.get("name")}!")
 |---|---|
 | `$message` | что посетитель написал сейчас (строка, может быть `""`) |
 | `$client` | канал: `"web"`, `"telegram"`, `"cron"` (по расписанию) |
+| `$telegram` | кто пишет в Telegram — словарь, в остальных каналах `nil` (ниже) |
 | `bot.get("name")` | переменная диалога — строка или `nil` |
 
 ```mzs
@@ -27,6 +28,25 @@ $message  # → "Здравствуйте! Где мой заказ 10452?"
 $client  # → "web"
 bot.get("city")  # → "Казань"
 bot.get("nope")  # → nil
+```
+
+В Telegram-диалоге `$telegram` — данные посетителя из Telegram. Числа — числа, `is_premium` — `true`/`false`, остальное — строки (`""`, если Telegram их не прислал). В виджете и по расписанию `$telegram == nil`.
+
+| Поле | Что это |
+|---|---|
+| `user_id` | id пользователя в Telegram |
+| `chat_id` | id чата с ботом (в личном чате равен `user_id`) — его берёт блок «Telegram» |
+| `username` | ник без `@` |
+| `first_name`, `last_name`, `full_name` | имя, фамилия и они вместе |
+| `language_code` | язык приложения: `"ru"`, `"en"`… |
+| `is_premium` | есть ли Telegram Premium |
+
+```mzs
+include bot
+if $telegram {
+  bot.set("name", $telegram["first_name"])
+  bot.say("Здравствуйте, ${$telegram["first_name"]}!")  # → "Здравствуйте, Иван!"
+}
 ```
 
 Других `$`-переменных нет: `$name` в коде — `nil`. Переменные сценария читает только `bot.get` — подробнее в [«Данные бота»](./data).
